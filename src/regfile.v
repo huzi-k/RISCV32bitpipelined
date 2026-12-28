@@ -17,7 +17,7 @@ module registerfile (
             registers[i] = 32'b0;
     end
 
-    always @(posedge clk) begin
+    always @(negedge clk) begin
         if (RegWEn && AddrD != 5'd0)
             registers[AddrD] <= DataD;
     end
