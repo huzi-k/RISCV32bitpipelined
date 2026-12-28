@@ -1,21 +1,21 @@
 module ifid(
 input wire clk,
 input wire reset,
-input [31:0] StoredInst,
-input [31:0] StoredPC,
+input [31:0] inst,
+input [31:0] PC,
 
-output reg [31:0] inst,
-output reg [31:0] PC
+output reg [31:0] StoredInst,
+output reg [31:0] StoredPC
 );
 
 always @(posedge clk or posedge reset) begin
 if(reset) begin
-inst<= 32'h00000013;
-PC<=32'd0;
+StoredInst<= 32'h00000013;
+StoredPC<=32'd0;
 end
 else begin
-inst<=StoredInst;
-PC<=StoredPC;	
+StoredInst<=inst;
+StoredPC<=PC;	
 end
 end
 
