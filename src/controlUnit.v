@@ -10,7 +10,9 @@ module control_unit (
     output reg        Bsel,
     output reg [3:0]  ALUSel,
     output reg        MemRW,
-    output reg [1:0]  WBSel
+    output reg [1:0]  WBSel,
+    output reg 	      jump,
+    output reg        branch
 );
 
     wire [6:0] opcode = Inst[6:0];
@@ -74,6 +76,8 @@ module control_unit (
         ALUSel = ALU_ADD;
         MemRW  = 1'b0;
         WBSel  = WB_ALU;
+	branch = 1'b0;
+	jump = 1'b0;
 
         case (opcode)
             OP_R: begin
@@ -98,12 +102,14 @@ module control_unit (
                 ImmSel = IMM_S;
                 Bsel   = 1'b1;
                 MemRW  = 1'b1;
+
             end
             OP_BR: begin
                 PCSel  = br_taken;
                 ImmSel = IMM_B;
                 Asel   = 1'b1;
                 Bsel   = 1'b1;
+		branch = 1'b1;
             end
             OP_JAL: begin
                 PCSel  = 1'b1;
@@ -112,6 +118,7 @@ module control_unit (
                 Asel   = 1'b1;
                 Bsel   = 1'b1;
                 WBSel  = WB_PC4;
+		jump = 1'b1;
             end
             OP_JALR: begin
                 PCSel  = 1'b1;
@@ -119,6 +126,7 @@ module control_unit (
                 RegWEn = 1'b1;
                 Bsel   = 1'b1;
                 WBSel  = WB_PC4;
+		jump = 1'b1;
             end
             OP_LUI: begin
                 ImmSel = IMM_U;
