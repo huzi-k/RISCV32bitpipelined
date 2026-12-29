@@ -1,0 +1,17 @@
+Address  Hex        Instruction          Result
+0x00     00c00093   addi x1, x0, 12      x1 = 12
+0x04     00400113   addi x2, x0, 4       x2 = 4
+0x08     402081b3   sub  x3, x1, x2      x3 = 8    (x2 from EX/MEM, x1 from MEM/WB)
+0x0C     00219213   slli x4, x3, 2       x4 = 32   (x3 from EX/MEM)
+0x10     00402423   sw   x4, 8(x0)       mem[8]=32 (store data x4 forwarded)
+0x14     00802283   lw   x5, 8(x0)       x5 = 32
+0x18     00418333   add  x6, x3, x4      x6 = 40
+0x1C     006283b3   add  x7, x5, x6      x7 = 72   (x6 from EX/MEM, x5 from MEM/WB)
+0x20     00039463   bne  x7, x0, 8       taken     (x7 forwarded to branch comparator)
+0x24     00100413   addi x8, x0, 1       FLUSHED
+0x28     00500013   addi x0, x0, 5       writes x0 -> must have no effect
+0x2C     00100533   add  x10, x0, x1     x10 = 12  (x0 must NOT be forwarded)
+0x30     00000013   nop                  
+0x34     00000013   nop                  
+0x38     00000013   nop                  
+0x3C     00000013   nop        
