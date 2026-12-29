@@ -165,23 +165,28 @@ idex u_idex (
 
 //EX Stage
 
+// HERE WE ADD FORWARDING WIRES
+wire [1:0] ForwardA, ForwardB;
+wire [31:0] fwd_MEM;
+reg [31:0] rs1f_EX, rs2f_EX;
+
 branch_comparator u_brcomp (
-.DataA(rs1d_EX),
-.DataB(rs2d_EX),
+.DataA(rs1f_EX),
+.DataB(rs2f_EX),
 .BrUn(BrUn_EX),
 .BrEq(BrEq_EX),
 .BrLT(BrLT_EX)
 );
 
 mux_alu_a u_amux (
-.DataA(rs1d_EX),
+.DataA(rs1f_EX),
 .PC(pc_EX),
 .ASel(Asel_EX),
 .A(aluA_EX)
 );
 
 mux_alu_b u_bmux (
-.DataB(rs2d_EX),
+.DataB(rs2f_EX),
 .Imm(imm_EX),
 .BSel(Bsel_EX),
 .B(aluB_EX)
@@ -213,7 +218,7 @@ exmem u_exmem (
 .clk(clk),
 .reset(reset),
 .ALUresult(alu_EX),
-.rs2Data(rs2d_EX),
+.rs2Data(rs2f_EX),
 .PC4(pc4_EX),
 .rd(rd_EX),
 .func3(funct3_EX),
@@ -240,6 +245,34 @@ data_memory u_dmem (
 .funct3(funct3_MEM),
 .DataR(mem_MEM)
 );
+
+
+//FORAWRDING
+assign fwd_MEM = (WBSel_MEM == 2'b10) ? pc4_MEM : alu_MEM;
+
+forwarding_unit u_fwd (
+.rs1_EX(rs1_EX),
+.rs2_EX(rs2_EX),
+.rd_MEM(rd_MEM),
+.RegWEn_MEM(RegWEn_MEM),
+.rd_WB(rd_WB),
+.RegWEn_WB(RegWEn_WB),
+.ForwardA(ForwardA),
+.ForwardB(ForwardB)
+);
+
+always @(*) begin
+case (ForwardA)
+2'b10: rs1f_EX = fwd_MEM;
+2'b01: rs1f_EX = wb_WB;
+default: rs1f_EX = rs1d_EX;
+endcase
+case (ForwardB)
+2'b10: rs2f_EX = fwd_MEM;
+2'b01: rs2f_EX = wb_WB;
+default: rs2f_EX = rs2d_EX;
+endcase
+end
 
 memwb u_memwb (
 .clk(clk),
