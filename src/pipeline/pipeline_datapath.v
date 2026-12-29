@@ -17,6 +17,7 @@ wire [2:0] funct3_ID, ImmSel_ID;
 wire [3:0] ALUSel_ID;
 wire [1:0] WBSel_ID;
 wire Asel_ID,Bsel_ID,BrUn_ID,branch_ID,jump_ID,MemRW_ID, RegWEn_ID;
+wire stall;
 
 //EX Stage
 
@@ -49,7 +50,7 @@ wire [1:0] WBSel_WB;
 pc32bit u_pc (
 .clk(clk),
 .reset(reset),
-.next_pc(next_pc_IF),
+.next_pc(stall? pc_IF : next_pc_IF),
 .pc_out(pc_IF)
 );
 
@@ -74,6 +75,7 @@ ifid u_ifid(
 .clk(clk),
 .reset(reset),
 .flush(PCSel_EX),
+.stall(stall),
 .PC(pc_IF),
 .inst (inst_IF),
 .StoredInst(inst_ID),
@@ -124,7 +126,7 @@ immgen u_immgen (
 idex u_idex (
 .clk(clk),
 .reset(reset),
-.flush(PCSel_EX),
+.flush(PCSel_EX|stall),
 .PC(pc_ID),
 .PC4(pc4_ID),
 .rs1Data(rs1d_ID),
@@ -162,6 +164,17 @@ idex u_idex (
 .StoredRegWEn(RegWEn_EX),
 .StoredWBsel(WBSel_EX)
 );
+
+//HAZARD CONTROL UNIT FOR LOADS
+hazardunit u_hazard (
+.rs1_ID(rs1_ID),
+.rs2_ID(rs2_ID),
+.rd_EX(rd_EX),
+.RegWEn_EX(RegWEn_EX),
+.WBSel_EX(WBSel_EX),
+.stall(stall)
+);
+
 
 //EX Stage
 

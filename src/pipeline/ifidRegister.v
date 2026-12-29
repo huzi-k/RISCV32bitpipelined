@@ -2,6 +2,7 @@ module ifid(
 input wire clk,
 input wire reset,
 input flush,
+input stall,
 input [31:0] inst,
 input [31:0] PC,
 
@@ -18,7 +19,7 @@ else if(flush) begin
 StoredInst<= 32'h00000013;
 StoredPC<=32'd0;
 end
-else begin
+else if (!stall) begin
 StoredInst<=inst;
 StoredPC<=PC;	
 end
