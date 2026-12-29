@@ -73,6 +73,7 @@ intrucmem32bit u_imem (
 ifid u_ifid(
 .clk(clk),
 .reset(reset),
+.flush(PCSel_EX),
 .PC(pc_IF),
 .inst (inst_IF),
 .StoredInst(inst_ID),
@@ -123,6 +124,7 @@ immgen u_immgen (
 idex u_idex (
 .clk(clk),
 .reset(reset),
+.flush(PCSel_EX),
 .PC(pc_ID),
 .PC4(pc4_ID),
 .rs1Data(rs1d_ID),
