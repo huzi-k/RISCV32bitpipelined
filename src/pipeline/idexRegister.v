@@ -1,6 +1,7 @@
 module idex(
 input wire clk,
 input wire reset,
+input flush,
 input [31:0] PC,
 input [31:0] PC4,
 input [31:0] rs1Data,
@@ -44,6 +45,27 @@ output reg [1:0] StoredWBsel
 
 always @(posedge clk or posedge reset) begin
 if (reset)begin
+StoredPC<=32'd0;
+StoredPC4<=32'd0;
+Storedrs1Data<=32'd0;
+Storedrs2Data<=32'd0;
+Storedrd<=5'd0;
+Storedrs1<=5'd0;
+Storedrs2<=5'd0;
+Storedimm<=32'd0;
+Storedfunc3<=3'd0;
+
+StoredAsel<=1'd0;
+StoredBsel<=1'd0;
+StoredALUsel<=4'd0;
+StoredBrUN<=1'd0;
+Storedbranch<=1'd0;
+Storedjump<=1'd0;
+StoredMemRW<=1'd0;
+StoredRegWEn<=1'd0;
+StoredWBsel<=2'd0;
+end
+else if (flush) begin
 StoredPC<=32'd0;
 StoredPC4<=32'd0;
 Storedrs1Data<=32'd0;
