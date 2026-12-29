@@ -1,0 +1,6 @@
+0x00  00800093  addi x1, x0, 8     x1 = 8 (the address)
+0x04  00500113  addi x2, x0, 5     x2 = 5
+0x08  0020a023  sw   x2, 0(x1)     mem[0x08] = 5
+0x0C  0000a183  lw   x3, 0(x1)     x3 = 5
+0x10  00218233  add  x4, x3, x2    ← LOAD-USE: needs x3 straight away
+0x14+ 00000013  nop ×4
