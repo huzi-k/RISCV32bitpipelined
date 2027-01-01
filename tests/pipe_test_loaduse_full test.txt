@@ -1,0 +1,30 @@
+FULL PIPELINE TEST - pipe_test_loaduse_full.hex
+Tests forwarding, load-use stalls and branch flushing together (no NOPs between instructions)
+Testbench: tb/finalTestbench.v
+
+addr  hex       instruction         result / what it tests
+0x00  00800093  addi x1, x0, 8      x1 = 8 (base address)
+0x04  00500113  addi x2, x0, 5      x2 = 5
+0x08  0020a023  sw   x2, 0(x1)      mem[0x08] = 5       forwarding: x2 from EX/MEM, x1 from MEM/WB
+0x0C  0000a183  lw   x3, 0(x1)      x3 = 5
+0x10  00218233  add  x4, x3, x2     x4 = 10 (0xa)       LOAD-USE into ALU (rs1) -> 1-cycle stall
+0x14  0000a283  lw   x5, 0(x1)      x5 = 5
+0x18  0050a223  sw   x5, 4(x1)      mem[0x0C] = 5       LOAD-USE into store data (rs2) -> 1-cycle stall
+0x1C  0040a303  lw   x6, 4(x1)      x6 = 5
+0x20  00230463  beq  x6, x2, 8      taken (5 == 5)      LOAD-USE into branch -> 1-cycle stall
+                                                        branch taken -> flush IF/ID and ID/EX
+0x24  00100393  addi x7, x0, 1      FLUSHED             x7 stays 0
+0x28  00130413  addi x8, x6, 1      x8 = 6              branch target
+0x2C  00000013  nop
+0x30  00000013  nop
+0x34  00000013  nop
+0x38  00000013  nop
+
+Expected final values:
+x3 = 5, x4 = 0xa, x5 = 5, x6 = 5, x7 = 0, x8 = 6
+mem[0x08] = 5, mem[0x0C] = 5
+
+Expected behaviour:
+- 3 stalls (stall = 1), one after each lw, each costing 1 cycle
+- after each stall, the loaded value is forwarded from MEM/WB (Forward = 01)
+- 1 flush (flush = 1) when beq is in EX, costing 2 cycles
