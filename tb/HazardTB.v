@@ -24,10 +24,12 @@ module pipeline_hazardtb;
         #9;
         reset = 0;
 
-        $display("cycle  PC(IF)    INST(ID)  ALU(EX)   WB(WB)    stall");
+        $display("cycle  PC(IF)    INST(ID)  ALU(EX)   ALU(MEM)  WB(WB)    rs1_ID rs2_ID rd_EX  stall");
         repeat (12) begin
             #10;
-            $display("%4t   %h  %h  %h  %h  %b", $time/10, pc_IF, inst_ID, alu_EX, wb_WB, dut.stall);
+            $display("%4t   %h  %h  %h  %h  %h   x%-4d  x%-4d  x%-4d  %b",
+                     $time/10, pc_IF, inst_ID, alu_EX, dut.alu_MEM, wb_WB,
+                     dut.rs1_ID, dut.rs2_ID, dut.rd_EX, dut.stall);
         end
 
         $display("");

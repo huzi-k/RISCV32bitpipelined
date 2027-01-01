@@ -1,4 +1,3 @@
-
 module pipeline_forwarding_tb;
 
     reg clk;
@@ -25,10 +24,13 @@ module pipeline_forwarding_tb;
         #9;
         reset = 0;
 
-        $display("cycle  PC(IF)    INST(ID)  ALU(EX)   WB(WB)");
+        $display("cycle  PC(IF)    INST(ID)  ALU(EX)   ALU(MEM)  WB(WB)    rs1_EX rs2_EX rd_MEM rd_WB  FwdA FwdB");
         repeat (20) begin
             #10;
-            $display("%4t   %h  %h  %h  %h", $time/10, pc_IF, inst_ID, alu_EX, wb_WB);
+            $display("%4t   %h  %h  %h  %h  %h   x%-4d  x%-4d  x%-4d  x%-4d %b   %b",
+                     $time/10, pc_IF, inst_ID, alu_EX, dut.alu_MEM, wb_WB,
+                     dut.rs1_EX, dut.rs2_EX, dut.rd_MEM, dut.rd_WB,
+                     dut.ForwardA, dut.ForwardB);
         end
 
         $display("");
